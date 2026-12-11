@@ -6,6 +6,7 @@ Win back customers who leave without ordering. WHMCS 8.x (PHP 7.2 – 8.3).
 
 ## Features
 
+- **Asks guests for their email after "Order Now"** (Off / Optional / Required), shown once and never repeated.
 - **Captures carts from clients and guests.** Logged-in carts are saved automatically. Guests can save their
   cart with a **"Save your cart?" pop-up** (desktop exit intent) or the **"Email me this cart"** button, or simply
   by typing their email on the checkout form.
@@ -26,6 +27,26 @@ Win back customers who leave without ordering. WHMCS 8.x (PHP 7.2 – 8.3).
 - **Uses WHMCS email templates** (`TextraHost Cart Recovery 1-5`). Client emails go through WHMCS's own mailer and
   appear in the client's email log. Guest emails use your WHMCS SMTP settings.
 - Automatic cleanup of old carts and unused, expired promo codes.
+
+## Ask email on order (new in 1.1)
+
+After a guest clicks **Order Now**, a pop-up asks for their email so the cart can be recovered even if they leave
+right away. Choose the mode under the module settings, **Ask Email on Order**:
+
+| Mode | Behaviour |
+|---|---|
+| **Off** | Never asks. |
+| **Optional** (default) | Asks once, with a close button and a **"Skip, continue to my cart"** link. |
+| **Required** | Guests must enter an email or **Log in** to continue. If the server fails to save twice, the pop-up unlocks, so a fault never blocks an order. |
+
+It is designed **not to annoy repeat visitors**:
+
+- **Logged-in clients** never see it.
+- It only appears on the configure / cart pages, **never on checkout**, which already has an email field.
+- **Once an email is given**, the browser remembers it for **30 days**. Later carts are linked silently, with no pop-up.
+- **After Skip**, the visitor is not asked again for the number of days you set (default 7). The exit-intent pop-up
+  also stays quiet for that visit.
+- Only one pop-up per visit.
 
 ## Installation
 

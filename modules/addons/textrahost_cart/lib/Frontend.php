@@ -30,6 +30,9 @@ class Frontend
             case 'capture':
                 self::capture();
                 break;
+            case 'skip':
+                self::skip();
+                break;
             case 'open':
                 self::open();
                 break;
@@ -71,9 +74,10 @@ class Frontend
         if ($_SESSION['thac_captures'] > self::MAX_CAPTURES_PER_SESSION) {
             self::json(['ok' => false, 'message' => Lang::get('error')], 429);
         }
-        $source = (isset($_POST['source']) && $_POST['source'] === 'checkout') ? 'checkout' : 'popup';
+        $source = isset($_POST['source']) && in_array($_POST['source'], ['checkout', 'popup', 'gate', 'remembered'], true)
+            ? (string) $_POST['source'] : 'popup';
         $consent = !empty($_POST['consent']);
-        if ($source === 'popup' && trim((string) Settings::get('gdpr_text')) !== '' && !$consent) {
+        if ($source !== 'checkout' && trim((string) Settings::get('gdpr_text')) !== '' && !$consent) {
             self::json(['ok' => false, 'message' => Lang::get('consent_required')], 422);
         }
         $result = Cart::attachContact(
@@ -87,6 +91,23 @@ class Frontend
             self::json(['ok' => true, 'message' => Lang::get('saved')]);
         }
         self::json(['ok' => false, 'message' => (string) $result], 422);
+    }
+
+    /**
+     * Visitor clicked "Skip" on the ask-email pop-up: do not ask again this
+     * session (the browser also remembers it for the configured days).
+     */
+    private static function skip()
+    {
+        $token = isset($_POST['token']) ? (string) $_POST['token'] : '';
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !function_exists('generate_token') || !hash_equals((string) generate_token('plain'), $token)) {
+            self::json(['ok' => false], 403);
+        }
+        if (Settings::get('gate_mode') === 'required') {
+            self::json(['ok' => false], 403); // skipping is not allowed in Required mode
+        }
+        $_SESSION['thac_gate_skipped'] = 1;
+        self::json(['ok' => true]);
     }
 
     private static function open()

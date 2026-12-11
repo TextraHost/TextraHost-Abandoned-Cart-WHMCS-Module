@@ -17,7 +17,7 @@ if (!defined('WHMCS')) {
 class Settings
 {
     const MODULE = 'textrahost_cart';
-    const VERSION = '1.0.0';
+    const VERSION = '1.1.0';
 
     const TABLE_CARTS = 'mod_thac_carts';
     const TABLE_MESSAGES = 'mod_thac_messages';
@@ -30,6 +30,10 @@ class Settings
     private static $defaults = [
         'abandon_minutes' => '60',
         'capture_guests' => 'on',
+        'gate_mode' => 'optional',
+        'gate_title' => 'Where should we send your cart?',
+        'gate_text' => 'Enter your email to continue. We will keep your cart safe so you can finish your order any time.',
+        'gate_skip_days' => '7',
         'capture_checkout_email' => 'on',
         'exit_modal' => 'on',
         'modal_title' => 'Save your cart?',

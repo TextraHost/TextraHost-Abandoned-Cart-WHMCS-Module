@@ -63,8 +63,17 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
             return '';
         }
         $record = Cart::current();
+        $gate = in_array(Settings::get('gate_mode'), ['off', 'optional', 'required'], true) ? Settings::get('gate_mode') : 'optional';
         $config = [
             'endpoint' => Settings::systemUrl() . 'index.php?m=' . Settings::MODULE . '&a=capture',
+            'skipEndpoint' => Settings::systemUrl() . 'index.php?m=' . Settings::MODULE . '&a=skip',
+            'page' => isset($_REQUEST['a']) ? preg_replace('/[^a-z]/', '', strtolower((string) $_REQUEST['a'])) : '',
+            'gate' => $gate,
+            'gateTitle' => (string) Settings::get('gate_title'),
+            'gateText' => (string) Settings::get('gate_text'),
+            'gateSkipDays' => max(0, Settings::int('gate_skip_days')),
+            'gateSkipped' => !empty($_SESSION['thac_gate_skipped']),
+            'loginUrl' => Settings::systemUrl() . 'login.php',
             'token' => function_exists('generate_token') ? generate_token('plain') : '',
             'hasEmail' => $record && $record->email !== '',
             'captureCheckout' => Settings::enabled('capture_checkout_email') && trim((string) Settings::get('gdpr_text')) === '',
@@ -81,6 +90,10 @@ add_hook('ClientAreaFooterOutput', 1, function ($vars) {
                 'error' => Lang::get('error'),
                 'consent' => Lang::get('consent_required'),
                 'invalid' => Lang::get('invalid_email'),
+                'continue' => Lang::get('gate_continue'),
+                'skip' => Lang::get('gate_skip'),
+                'existing' => Lang::get('gate_existing'),
+                'login' => Lang::get('gate_login'),
             ],
         ];
         $base = Settings::systemUrl() . 'modules/addons/' . Settings::MODULE . '/assets/';

@@ -51,6 +51,32 @@ function textrahost_cart_config()
                 'Default' => 'on',
                 'Description' => 'Let visitors who are not logged in save their cart with their email address.',
             ],
+            'gate_mode' => [
+                'FriendlyName' => 'Ask Email on Order',
+                'Type' => 'dropdown',
+                'Options' => [
+                    'off' => 'Off',
+                    'optional' => 'Optional - ask once, with a "Skip" link (recommended)',
+                    'required' => 'Required - guests must enter an email or log in to continue',
+                ],
+                'Default' => 'optional',
+                'Description' => 'Ask guests for their email after they click Order Now. Shown once: never to logged-in clients, '
+                    . 'never again after an email is given (remembered 30 days), and not again after Skip for the days below.',
+            ],
+            'gate_title' => ['FriendlyName' => 'Ask Email Title', 'Type' => 'text', 'Size' => '50', 'Default' => 'Where should we send your cart?'],
+            'gate_text' => [
+                'FriendlyName' => 'Ask Email Text',
+                'Type' => 'textarea',
+                'Rows' => '2',
+                'Default' => 'Enter your email to continue. We will keep your cart safe so you can finish your order any time.',
+            ],
+            'gate_skip_days' => [
+                'FriendlyName' => 'Do Not Ask Again After Skip',
+                'Type' => 'text',
+                'Size' => '5',
+                'Default' => '7',
+                'Description' => 'Days before a visitor who clicked Skip is asked again (Optional mode).',
+            ],
             'capture_checkout_email' => [
                 'FriendlyName' => 'Capture Checkout Email',
                 'Type' => 'yesno',

@@ -22,3 +22,7 @@ $_ADDONLANG['link_invalid_text'] = 'The cart may already have been ordered or ha
 $_ADDONLANG['unsubscribe_title'] = 'Cart reminders stopped';
 $_ADDONLANG['unsubscribe_text'] = 'You will not receive any more cart reminder emails at :email.';
 $_ADDONLANG['browse_products'] = 'Browse products';
+$_ADDONLANG['gate_continue'] = 'Continue';
+$_ADDONLANG['gate_skip'] = 'Skip, continue to my cart';
+$_ADDONLANG['gate_existing'] = 'Existing customer?';
+$_ADDONLANG['gate_login'] = 'Log in';
