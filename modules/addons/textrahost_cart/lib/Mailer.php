@@ -47,9 +47,23 @@ class Mailer
         }
 
         $vars += self::baseVars($record);
-        $subject = self::render((string) $template->subject, $vars);
-        $body = self::render((string) $template->message, $vars);
-        return self::deliver((string) $record->email, trim($record->firstname . ' ' . $record->lastname), $subject, self::wrap($body), $template);
+        $subject = self::render(self::decode($template->subject), $vars);
+        $body = self::render(self::decode($template->message), $vars);
+        return self::deliver((string) $record->email, trim($record->firstname . ' ' . $record->lastname), $subject, self::wrap($body, $vars), $template);
+    }
+
+    /**
+     * WHMCS stores email templates and the global header/footer HTML-escaped
+     * ("&lt;p&gt;") and decodes them right before sending. Do the same, so the
+     * guest email is real HTML instead of visible source code.
+     */
+    public static function decode($text)
+    {
+        $text = (string) $text;
+        if (preg_match('/&lt;\s*\/?\s*[a-z!]/i', $text)) {
+            return html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        }
+        return $text;
     }
 
     /** Variables WHMCS adds to client emails, recreated for guests. */
@@ -62,8 +76,11 @@ class Mailer
             'client_first_name' => $first !== '' ? $first : 'there',
             'client_email' => (string) $record->email,
             'company_name' => (string) Settings::whmcs('CompanyName'),
+            'company_domain' => (string) Settings::whmcs('Domain'),
+            'company_logo_url' => (string) Settings::whmcs('LogoURL'),
             'whmcs_url' => Settings::systemUrl(),
-            'signature' => nl2br(htmlspecialchars((string) Settings::whmcs('Signature'), ENT_QUOTES, 'UTF-8')),
+            'whmcs_link' => '<a href="' . htmlspecialchars(Settings::systemUrl(), ENT_QUOTES, 'UTF-8') . '">' . htmlspecialchars(Settings::systemUrl(), ENT_QUOTES, 'UTF-8') . '</a>',
+            'signature' => nl2br(htmlspecialchars(self::decode(Settings::whmcs('Signature')), ENT_QUOTES, 'UTF-8')),
         ];
     }
 
@@ -87,15 +104,31 @@ class Mailer
         }, $text);
     }
 
-    /** Apply the WHMCS global email CSS, header and footer. */
-    private static function wrap($body)
+    /**
+     * Apply the WHMCS global email CSS, header and footer, like WHMCS does.
+     *
+     * - A template that is already a complete HTML document is sent as is.
+     * - A global header that starts the HTML document itself (many custom
+     *   email designs do) is used as the document start, not nested.
+     */
+    public static function wrap($body, array $vars = [])
     {
-        $css = (string) Settings::whmcs('EmailCSS');
-        $header = (string) Settings::whmcs('EmailGlobalHeader');
-        $footer = (string) Settings::whmcs('EmailGlobalFooter');
-        $vars = ['company_name' => (string) Settings::whmcs('CompanyName'), 'whmcs_url' => Settings::systemUrl()];
-        return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' . $css . '</style></head><body>'
-            . self::render($header, $vars) . $body . self::render($footer, $vars) . '</body></html>';
+        if (preg_match('/<!DOCTYPE|<html[\s>]/i', $body)) {
+            return $body;
+        }
+        $css = self::decode(Settings::whmcs('EmailCSS'));
+        $header = self::render(self::decode(Settings::whmcs('EmailGlobalHeader')), $vars);
+        $footer = self::render(self::decode(Settings::whmcs('EmailGlobalFooter')), $vars);
+        if (preg_match('/<!DOCTYPE|<html[\s>]/i', $header)) {
+            $html = $header . $body . $footer;
+            if (trim($css) !== '' && stripos($html, '</head>') !== false) {
+                $html = preg_replace('/<\/head>/i', '<style type="text/css">' . $css . '</style></head>', $html, 1);
+            }
+            return $html;
+        }
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">'
+            . (trim($css) !== '' ? '<style type="text/css">' . $css . '</style>' : '') . '</head><body>'
+            . $header . $body . $footer . '</body></html>';
     }
 
     /**

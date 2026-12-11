@@ -157,9 +157,10 @@ class Controller
             'thac_promo_text' => '10% off',
             'thac_promo_expiry' => date('d M Y', strtotime('+3 days')),
         ];
-        $subject = '[TEST] ' . Mailer::render((string) $template->subject, $vars);
-        $body = Mailer::render((string) $template->message, $vars);
-        $result = Mailer::deliver($to, 'Test Customer', $subject, '<!DOCTYPE html><html><body>' . $body . '</body></html>', $template);
+        // Same decoding and global header/footer as a real guest reminder.
+        $subject = '[TEST] ' . Mailer::render(Mailer::decode($template->subject), $vars);
+        $body = Mailer::render(Mailer::decode($template->message), $vars);
+        $result = Mailer::deliver($to, 'Test Customer', $subject, Mailer::wrap($body, $vars), $template);
         $this->flash($result === true ? 'success' : 'danger', $result === true
             ? 'Test email sent to ' . self::e($to) . ' using the guest mail path (' . (Mailer::smtpConfig() ? 'WHMCS SMTP settings' : 'PHP mail') . ').'
             : 'Test email failed: ' . self::e($result));
