@@ -148,6 +148,24 @@ function textrahost_cart_config()
                 'Rows' => '2',
                 'Description' => 'Extra throwaway email domains to reject (comma or line separated). Common ones are built in.',
             ],
+            'sender_source' => [
+                'FriendlyName' => 'Reminder Sender',
+                'Type' => 'dropdown',
+                'Options' => [
+                    'general' => 'General tab: Company Name + Email Address (recommended)',
+                    'mail' => 'Mail tab: System Emails From Name / Email (same as other WHMCS emails)',
+                    'custom' => 'Custom: the name and email below',
+                ],
+                'Default' => 'general',
+                'Description' => 'Who cart reminder emails come from, for clients and guests.',
+            ],
+            'sender_name' => ['FriendlyName' => 'Custom Sender Name', 'Type' => 'text', 'Size' => '40', 'Description' => 'Used with "Custom", e.g. TextraHost Sales.'],
+            'sender_email' => [
+                'FriendlyName' => 'Custom Sender Email',
+                'Type' => 'text',
+                'Size' => '40',
+                'Description' => 'Used with "Custom". Use an address on a domain your mail server may send for (SPF/DKIM).',
+            ],
             'admin_notify' => [
                 'FriendlyName' => 'Notify Admins',
                 'Type' => 'yesno',

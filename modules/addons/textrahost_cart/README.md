@@ -57,7 +57,8 @@ It is designed **not to annoy repeat visitors**:
 4. Addons → TextraHost Abandoned Cart → **Recovery Flows**: review the default 3-step flow:
    1 hour (no discount), then 23 hours later (5% off, valid 3 days), then 48 hours later (10% off, valid 2 days).
 5. Configuration → Email Templates → General Messages: adjust the wording of `TextraHost Cart Recovery 1-5`.
-6. **Tools → Send test email** to check delivery.
+6. **Tools → Send test email** to check delivery. Reminders come from your **General** tab Company Name and Email
+   Address by default. Change this with the **Reminder Sender** setting (General tab, Mail tab, or a custom name and email).
 
 ## Template variables
 

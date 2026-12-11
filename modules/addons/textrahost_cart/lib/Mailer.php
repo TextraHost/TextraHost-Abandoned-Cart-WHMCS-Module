@@ -34,6 +34,8 @@ class Mailer
             return 'Email template "' . $templateName . '" is disabled.';
         }
 
+        $template = self::applySender($template);
+
         if ((int) $record->userid > 0 && function_exists('localAPI')) {
             $result = localAPI('SendEmail', [
                 'messagename' => $templateName,
@@ -50,6 +52,63 @@ class Mailer
         $subject = self::render(self::decode($template->subject), $vars);
         $body = self::render(self::decode($template->message), $vars);
         return self::deliver((string) $record->email, trim($record->firstname . ' ' . $record->lastname), $subject, self::wrap($body, $vars), $template);
+    }
+
+    /**
+     * Sender for cart reminders, from the "Reminder Sender" setting:
+     *   general - General tab: Company Name + Email Address (default)
+     *   mail    - Mail tab: System Emails From Name / Email
+     *   custom  - the module's own name/email fields
+     * Each falls back to the General tab when its values are empty.
+     *
+     * @return array [name, email]
+     */
+    public static function sender()
+    {
+        $generalName = trim(self::plain(Settings::whmcs('CompanyName')));
+        $generalEmail = trim((string) Settings::whmcs('Email'));
+        switch (Settings::get('sender_source')) {
+            case 'mail':
+                $name = trim(self::plain(Settings::whmcs('SystemEmailsFromName')));
+                $email = trim((string) Settings::whmcs('SystemEmailsFromEmail'));
+                break;
+            case 'custom':
+                $name = trim(self::plain(Settings::get('sender_name')));
+                $email = trim((string) Settings::get('sender_email'));
+                break;
+            default:
+                $name = $generalName;
+                $email = $generalEmail;
+        }
+        return [
+            $name !== '' ? $name : $generalName,
+            filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : $generalEmail,
+        ];
+    }
+
+    /**
+     * Make WHMCS use the chosen sender for the module's own templates: WHMCS
+     * sends client emails with a template's "From Name / From Email" when
+     * they are set. In "mail" mode they are cleared so WHMCS uses its Mail tab.
+     * Templates not created by this module are never changed.
+     */
+    public static function applySender($template)
+    {
+        if (strpos((string) $template->name, Installer::TEMPLATE_PREFIX) !== 0) {
+            return $template;
+        }
+        list($name, $email) = Settings::get('sender_source') === 'mail' ? ['', ''] : self::sender();
+        if ((string) $template->fromname !== $name || (string) $template->fromemail !== $email) {
+            Capsule::table('tblemailtemplates')->where('id', $template->id)->update(['fromname' => $name, 'fromemail' => $email]);
+            $template->fromname = $name;
+            $template->fromemail = $email;
+        }
+        return $template;
+    }
+
+    private static function plain($value)
+    {
+        return html_entity_decode((string) $value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
     }
 
     /**
@@ -136,8 +195,8 @@ class Mailer
      */
     public static function deliver($to, $toName, $subject, $html, $template = null)
     {
-        $fromEmail = (string) (Settings::whmcs('SystemEmailsFromEmail') ?: Settings::whmcs('Email'));
-        $fromName = (string) (Settings::whmcs('SystemEmailsFromName') ?: Settings::whmcs('CompanyName'));
+        list($fromName, $fromEmail) = self::sender();
+        // A template's own From Name / From Email (set in WHMCS) wins.
         if ($template && !empty($template->fromemail)) {
             $fromEmail = (string) $template->fromemail;
         }

@@ -17,7 +17,7 @@ if (!defined('WHMCS')) {
 class Settings
 {
     const MODULE = 'textrahost_cart';
-    const VERSION = '1.1.0';
+    const VERSION = '1.1.1';
 
     const TABLE_CARTS = 'mod_thac_carts';
     const TABLE_MESSAGES = 'mod_thac_messages';
@@ -48,6 +48,9 @@ class Settings
         'cleanup_days' => '90',
         'disposable_domains' => '',
         'admin_notify' => '',
+        'sender_source' => 'general',
+        'sender_name' => '',
+        'sender_email' => '',
     ];
 
     public static function get($key, $default = null)

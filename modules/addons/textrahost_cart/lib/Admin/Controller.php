@@ -160,9 +160,12 @@ class Controller
         // Same decoding and global header/footer as a real guest reminder.
         $subject = '[TEST] ' . Mailer::render(Mailer::decode($template->subject), $vars);
         $body = Mailer::render(Mailer::decode($template->message), $vars);
+        $template = Mailer::applySender($template);
         $result = Mailer::deliver($to, 'Test Customer', $subject, Mailer::wrap($body, $vars), $template);
+        list($fromName, $fromEmail) = Mailer::sender();
         $this->flash($result === true ? 'success' : 'danger', $result === true
-            ? 'Test email sent to ' . self::e($to) . ' using the guest mail path (' . (Mailer::smtpConfig() ? 'WHMCS SMTP settings' : 'PHP mail') . ').'
+            ? 'Test email sent to ' . self::e($to) . ' from "' . self::e($template->fromname ?: $fromName) . '" &lt;' . self::e($template->fromemail ?: $fromEmail) . '&gt; '
+                . 'using the guest mail path (' . (Mailer::smtpConfig() ? 'WHMCS SMTP settings' : 'PHP mail') . ').'
             : 'Test email failed: ' . self::e($result));
     }
 
