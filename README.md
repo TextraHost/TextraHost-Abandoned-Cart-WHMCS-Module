@@ -82,7 +82,13 @@ Client emails are rendered by WHMCS (full Smarty). Guest emails support `{$var}`
 
 ## License
 
-**Proprietary software. © 2026 TextraHost. All rights reserved.** You may only install and use TextraHost
-Abandoned Cart under a licence obtained from TextraHost. See [LICENSE](LICENSE).
+**Free to use, no modification. © 2026 TextraHost. All rights reserved.**
 
-For licensing: [textrahost.com](https://textrahost.com) · support@textrahost.com
+- ✅ **Free** to download, install and use on any number of WHMCS installations, including commercially.
+- ✅ You can change the module's settings, edit its email templates in WHMCS, add language files and restyle the
+  pop-up from your own theme.
+- ❌ You may **not modify the module's files**, create derivative works, or remove the TextraHost branding.
+- ❌ You may **not sell or redistribute** it. Link to this repository instead.
+
+The source code is visible, but this is not an open-source licence. See [LICENSE](LICENSE) for the full terms.
+To ask for permission to modify or redistribute, contact [textrahost.com](https://textrahost.com) · support@textrahost.com
