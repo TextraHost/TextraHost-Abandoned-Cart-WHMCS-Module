@@ -1,0 +1,199 @@
+<?php
+/**
+ * TextraHost Abandoned Cart - sends recovery emails.
+ *
+ * Clients: WHMCS's own SendEmail API with the chosen email template, so the
+ * message uses your WHMCS mail settings and appears in the client's email log.
+ *
+ * Guests have no client record, so the same template is rendered here
+ * ({$var} and {if $var}..{else}..{/if}), wrapped in the WHMCS global email
+ * header/footer, and sent with the PHPMailer library bundled in WHMCS using
+ * the WHMCS SMTP settings (falling back to PHP mail()).
+ */
+
+namespace TextraHost\AbandonedCart;
+
+use WHMCS\Database\Capsule;
+
+if (!defined('WHMCS')) {
+    exit('This file cannot be accessed directly');
+}
+
+class Mailer
+{
+    /**
+     * @return string|true error message or true
+     */
+    public static function send($record, $templateName, array $vars)
+    {
+        $template = Capsule::table('tblemailtemplates')->where('name', $templateName)->where('language', '')->first();
+        if (!$template) {
+            return 'Email template "' . $templateName . '" was not found.';
+        }
+        if (!empty($template->disabled)) {
+            return 'Email template "' . $templateName . '" is disabled.';
+        }
+
+        if ((int) $record->userid > 0 && function_exists('localAPI')) {
+            $result = localAPI('SendEmail', [
+                'messagename' => $templateName,
+                'id' => (int) $record->userid,
+                'customvars' => base64_encode(serialize($vars)),
+            ]);
+            if (isset($result['result']) && $result['result'] === 'success') {
+                return true;
+            }
+            return 'WHMCS SendEmail failed: ' . (isset($result['message']) ? $result['message'] : 'unknown error');
+        }
+
+        $vars += self::baseVars($record);
+        $subject = self::render((string) $template->subject, $vars);
+        $body = self::render((string) $template->message, $vars);
+        return self::deliver((string) $record->email, trim($record->firstname . ' ' . $record->lastname), $subject, self::wrap($body), $template);
+    }
+
+    /** Variables WHMCS adds to client emails, recreated for guests. */
+    public static function baseVars($record)
+    {
+        $first = trim((string) $record->firstname);
+        $name = trim($record->firstname . ' ' . $record->lastname);
+        return [
+            'client_name' => $name !== '' ? $name : 'there',
+            'client_first_name' => $first !== '' ? $first : 'there',
+            'client_email' => (string) $record->email,
+            'company_name' => (string) Settings::whmcs('CompanyName'),
+            'whmcs_url' => Settings::systemUrl(),
+            'signature' => nl2br(htmlspecialchars((string) Settings::whmcs('Signature'), ENT_QUOTES, 'UTF-8')),
+        ];
+    }
+
+    /**
+     * Minimal template renderer: {$var} and {if $var}...{else}...{/if}
+     * (nesting allowed). Unknown variables render as empty text.
+     */
+    public static function render($text, array $vars)
+    {
+        $pattern = '/\{if\s+\$(\w+)\s*\}((?:(?!\{if\s).)*?)\{\/if\}/s';
+        $guard = 0;
+        while (preg_match($pattern, $text) && $guard++ < 50) {
+            $text = preg_replace_callback($pattern, function ($m) use ($vars) {
+                $parts = preg_split('/\{else\}/', $m[2], 2);
+                $truthy = !empty($vars[$m[1]]);
+                return $truthy ? $parts[0] : (isset($parts[1]) ? $parts[1] : '');
+            }, $text);
+        }
+        return preg_replace_callback('/\{\$(\w+)\}/', function ($m) use ($vars) {
+            return isset($vars[$m[1]]) && is_scalar($vars[$m[1]]) ? (string) $vars[$m[1]] : '';
+        }, $text);
+    }
+
+    /** Apply the WHMCS global email CSS, header and footer. */
+    private static function wrap($body)
+    {
+        $css = (string) Settings::whmcs('EmailCSS');
+        $header = (string) Settings::whmcs('EmailGlobalHeader');
+        $footer = (string) Settings::whmcs('EmailGlobalFooter');
+        $vars = ['company_name' => (string) Settings::whmcs('CompanyName'), 'whmcs_url' => Settings::systemUrl()];
+        return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' . $css . '</style></head><body>'
+            . self::render($header, $vars) . $body . self::render($footer, $vars) . '</body></html>';
+    }
+
+    /**
+     * @return string|true
+     */
+    public static function deliver($to, $toName, $subject, $html, $template = null)
+    {
+        $fromEmail = (string) (Settings::whmcs('SystemEmailsFromEmail') ?: Settings::whmcs('Email'));
+        $fromName = (string) (Settings::whmcs('SystemEmailsFromName') ?: Settings::whmcs('CompanyName'));
+        if ($template && !empty($template->fromemail)) {
+            $fromEmail = (string) $template->fromemail;
+        }
+        if ($template && !empty($template->fromname)) {
+            $fromName = (string) $template->fromname;
+        }
+        if (!filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
+            return 'No valid sender address is configured in WHMCS (General Settings > Mail).';
+        }
+        $text = trim(html_entity_decode(strip_tags(preg_replace('/<(br|\/p|\/li|\/div)[^>]*>/i', "\n", $html)), ENT_QUOTES, 'UTF-8'));
+
+        if (class_exists('\PHPMailer\PHPMailer\PHPMailer')) {
+            try {
+                $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+                $mail->CharSet = 'UTF-8';
+                $smtp = self::smtpConfig();
+                if ($smtp) {
+                    $mail->isSMTP();
+                    $mail->Host = $smtp['host'];
+                    $mail->Port = $smtp['port'];
+                    if ($smtp['username'] !== '') {
+                        $mail->SMTPAuth = true;
+                        $mail->Username = $smtp['username'];
+                        $mail->Password = $smtp['password'];
+                    }
+                    if ($smtp['secure'] !== '') {
+                        $mail->SMTPSecure = $smtp['secure'];
+                    }
+                } else {
+                    $mail->isMail();
+                }
+                $mail->setFrom($fromEmail, $fromName);
+                $mail->addAddress($to, $toName);
+                $mail->Subject = $subject;
+                $mail->isHTML(true);
+                $mail->Body = $html;
+                $mail->AltBody = $text;
+                $mail->send();
+                return true;
+            } catch (\Exception $e) {
+                return 'Mail error: ' . $e->getMessage();
+            }
+        }
+
+        $headers = 'MIME-Version: 1.0' . "\r\n" . 'Content-Type: text/html; charset=UTF-8' . "\r\n"
+            . 'From: ' . mb_encode_mimeheader($fromName, 'UTF-8') . ' <' . $fromEmail . '>' . "\r\n";
+        return @mail($to, mb_encode_mimeheader($subject, 'UTF-8'), $html, $headers) ? true : 'PHP mail() failed.';
+    }
+
+    /**
+     * SMTP settings from WHMCS (8.x "MailConfig", or the 7.x SMTP* settings).
+     *
+     * @return array|null host, port, username, password, secure
+     */
+    public static function smtpConfig()
+    {
+        $raw = (string) Settings::whmcs('MailConfig');
+        if ($raw !== '' && function_exists('decrypt')) {
+            $config = json_decode((string) decrypt($raw), true);
+            if (is_array($config) && isset($config['module']) && stripos((string) $config['module'], 'smtp') !== false) {
+                $c = isset($config['configuration']) && is_array($config['configuration']) ? $config['configuration'] : [];
+                if (!empty($c['host'])) {
+                    return [
+                        'host' => (string) $c['host'],
+                        'port' => (int) (isset($c['port']) ? $c['port'] : 587),
+                        'username' => (string) (isset($c['username']) ? $c['username'] : ''),
+                        'password' => (string) (isset($c['password']) ? $c['password'] : ''),
+                        'secure' => self::secure(isset($c['secure']) ? $c['secure'] : ''),
+                    ];
+                }
+            }
+            return null;
+        }
+        if (strtolower((string) Settings::whmcs('MailType')) === 'smtp' && Settings::whmcs('SMTPHost')) {
+            $password = (string) Settings::whmcs('SMTPPassword');
+            return [
+                'host' => (string) Settings::whmcs('SMTPHost'),
+                'port' => (int) (Settings::whmcs('SMTPPort') ?: 587),
+                'username' => (string) Settings::whmcs('SMTPUsername'),
+                'password' => function_exists('decrypt') ? (string) decrypt($password) : $password,
+                'secure' => self::secure(Settings::whmcs('SMTPSSL')),
+            ];
+        }
+        return null;
+    }
+
+    private static function secure($value)
+    {
+        $value = strtolower((string) $value);
+        return in_array($value, ['ssl', 'tls'], true) ? $value : '';
+    }
+}

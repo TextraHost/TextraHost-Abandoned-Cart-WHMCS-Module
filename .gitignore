@@ -1,0 +1,6 @@
+# Build artefacts / OS files
+*.zip
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

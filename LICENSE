@@ -1,0 +1,84 @@
+TextraHost Abandoned Cart - Proprietary Software License
+
+Copyright (c) 2026 TextraHost. All rights reserved.
+
+This software, "TextraHost Abandoned Cart", includes all source code, images, stylesheets,
+templates, documentation and other files in this repository or distribution
+(the "Software"). It is owned by TextraHost ("Licensor") and protected by
+copyright law. The Software is licensed, not sold.
+
+1. NO LICENCE FROM PUBLIC ACCESS
+   Publishing the Software, or making its source code visible (for example on
+   GitHub), does not grant you any licence or right to use it. You may view
+   the source code for evaluation only.
+
+2. LICENCE GRANT
+   Licensor grants a licence only to a person or business that has obtained
+   one directly from Licensor (a "Licensee"). It is non-exclusive and
+   non-transferable. The Licensee may:
+     a) install and use the Software on WHMCS installations they own or
+        operate, within the limits of the licence purchased or granted; and
+     b) change the Software's configuration and templates for their own
+        internal use on those installations.
+
+3. RESTRICTIONS
+   Without Licensor's prior written permission, you may not:
+     a) copy, distribute, publish, sell, resell, rent, lease, sublicense or
+        otherwise make the Software, or any part of it, available to any third
+        party, whether free of charge or for payment;
+     b) offer the Software, or a modified version of it, as part of a
+        marketplace listing, module bundle, reseller package or hosted
+        service for other WHMCS operators;
+     c) create, publish or distribute derivative works based on the Software;
+     d) remove, alter or hide any copyright notice, licence notice, branding
+        or attribution in the Software, including the TextraHost name and logo
+        in the admin area;
+     e) circumvent any licensing, usage limit or protection mechanism Licensor
+        may add to the Software; or
+     f) use the Software, or knowledge from studying its source code, to build
+        a competing product.
+
+4. TRADEMARKS
+   "TextraHost" and the TextraHost logo are trademarks of TextraHost. This
+   licence grants no right to use them except as they appear, unmodified, in
+   the Software. WHMCS is a trademark of its respective owner. TextraHost Abandoned Cart
+   is not affiliated with or endorsed by WHMCS.
+
+5. MESSAGING AND PRIVACY COMPLIANCE
+   The Software stores shopping cart and contact details and sends reminder
+   emails and promotional codes to the Licensee's customers. The Licensee is
+   solely responsible for:
+     - having a lawful basis to store this data and contact these customers,
+       and honouring opt-out requests (e.g. under the Digital Personal Data
+       Protection Act, 2023, GDPR or anti-spam laws that apply to them);
+     - the content of the reminder emails and any discounts offered; and
+     - the delivery settings of their own mail system.
+   Recovery figures shown by the Software are estimates for reference only.
+   The Software is not legal advice.
+
+6. NO WARRANTY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED. THIS INCLUDES, WITHOUT LIMITATION, THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY AND
+   NON-INFRINGEMENT.
+
+7. LIMITATION OF LIABILITY
+   TO THE MAXIMUM EXTENT PERMITTED BY LAW, LICENSOR WILL NOT BE LIABLE FOR ANY
+   INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL OR PUNITIVE DAMAGES. THIS
+   INCLUDES LOSS OF PROFITS, REVENUE OR DATA, AND ANY TAX, INTEREST, PENALTY
+   OR FINE, ARISING FROM THE USE OF OR INABILITY TO USE THE SOFTWARE.
+   LICENSOR'S TOTAL LIABILITY WILL NOT EXCEED THE AMOUNT YOU PAID FOR THE
+   SOFTWARE IN THE TWELVE (12) MONTHS BEFORE THE CLAIM.
+
+8. TERMINATION
+   This licence ends automatically if you breach any of its terms. When it
+   ends, you must stop using the Software and delete all copies of it in your
+   possession.
+
+9. GOVERNING LAW
+   This licence is governed by the laws of India. The courts of India have
+   exclusive jurisdiction over any dispute arising from it.
+
+10. CONTACT
+   For licensing, permissions or support:
+   TextraHost - https://textrahost.com - support@textrahost.com

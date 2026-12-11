@@ -1,0 +1,109 @@
+/*
+ * TextraHost Abandoned Cart - admin styles (scoped to .thac)
+ * Brand colours are injected from lib/Brand.php as CSS variables.
+ * (c) TextraHost - https://textrahost.com
+ */
+.thac {
+    --thac-primary: #306abf;
+    --thac-dark: #1d3f73;
+    --thac-accent: #e8f0fb;
+    --thac-text: #111827;
+    --thac-muted: #64748b;
+    --thac-border: #e2e8f0;
+    --thac-tile: #f8fafc;
+}
+
+/* ---------- brand header ---------- */
+.thac .thac-header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: #fff;
+    border: 1px solid var(--thac-border);
+    border-bottom: 3px solid var(--thac-primary);
+    border-radius: 8px; padding: 14px 18px; margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+}
+.thac .thac-brand { display: flex; align-items: center; gap: 16px; }
+.thac .thac-brand img { display: block; }
+.thac .thac-brand-text { border-left: 1px solid var(--thac-border); padding-left: 16px; line-height: 1.25; }
+.thac .thac-brand-text strong { display: block; font-size: 16px; color: var(--thac-text); }
+.thac .thac-brand-text span { font-size: 12px; color: var(--thac-muted); }
+.thac .thac-version {
+    background: var(--thac-primary); color: #fff; font-weight: 700; font-size: 11px;
+    border-radius: 999px; padding: 2px 9px;
+}
+.thac .thac-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.thac .thac-header .thac-links a {
+    color: var(--thac-primary); font-size: 12px; padding: 6px 10px; border-radius: 6px;
+    background: var(--thac-accent); border: 1px solid transparent; text-decoration: none;
+}
+.thac .thac-header .thac-links a:hover, .thac .thac-header .thac-links a:focus {
+    background: var(--thac-primary); color: #fff;
+}
+
+/* ---------- tabs ---------- */
+.thac .thac-tabs { margin-bottom: 18px; border-bottom-color: var(--thac-border); }
+.thac .thac-tabs > li > a { padding: 9px 14px; color: var(--thac-muted); }
+.thac .thac-tabs > li > a:hover { color: var(--thac-primary); background: var(--thac-accent); border-color: transparent; }
+.thac .thac-tabs > li.active > a, .thac .thac-tabs > li.active > a:hover, .thac .thac-tabs > li.active > a:focus {
+    color: var(--thac-primary); font-weight: 600; background: #fff; border-top: 3px solid var(--thac-primary);
+}
+.thac .thac-tabs > li > a .fas { margin-right: 4px; opacity: .8; }
+
+/* ---------- buttons & accents ---------- */
+.thac .btn-primary { background: var(--thac-primary); border-color: var(--thac-primary); }
+.thac .btn-primary:hover, .thac .btn-primary:focus, .thac .btn-primary:active { background: var(--thac-dark); border-color: var(--thac-dark); }
+.thac .panel-default > .panel-heading { border-left: 3px solid var(--thac-primary); }
+.thac a:not(.btn) { color: var(--thac-primary); }
+.thac .badge { background: var(--thac-primary); }
+
+/* ---------- filters / tiles / tables ---------- */
+.thac .thac-filters label { font-size: 12px; font-weight: 600; color: var(--thac-muted); margin-bottom: 2px; }
+.thac .thac-filters.form-inline label { margin: 0 4px 0 0; }
+.thac .thac-filter-actions { margin-top: 10px; }
+.thac .thac-summary { margin-bottom: 14px; }
+.thac .thac-tile {
+    background: var(--thac-tile); border: 1px solid var(--thac-border); border-top: 3px solid var(--thac-primary);
+    border-radius: 6px; padding: 10px 12px; margin-bottom: 8px;
+}
+.thac .thac-tile span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--thac-muted); }
+.thac .thac-tile strong { display: block; font-size: 17px; margin-top: 2px; color: var(--thac-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thac .thac-table { font-size: 12.5px; background: #fff; }
+.thac .thac-table thead th { white-space: nowrap; background: var(--thac-accent); color: var(--thac-dark); }
+.thac .thac-table td code, .thac .list-group code { font-size: 11.5px; }
+.thac .thac-stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.thac .thac-section { font-size: 15px; margin: 24px 0 8px; font-weight: 600; color: var(--thac-text); padding-left: 10px; border-left: 4px solid var(--thac-primary); }
+.thac .thac-section .badge { vertical-align: middle; }
+.thac .thac-indent { padding-left: 28px !important; }
+.thac .thac-code { max-width: 180px; }
+.thac .thac-signature { border: 1px dashed var(--thac-border); border-radius: 6px; padding: 16px; text-align: center; margin-bottom: 16px; background: #fff; }
+.thac .thac-signature img { max-width: 260px; max-height: 120px; }
+.thac .thac-inline { display: inline-block; margin-top: 10px; }
+.thac .thac-tool-dates { margin-bottom: 10px; }
+.thac .thac-pagination { margin: 0; }
+.thac .thac-pagination > .active > a { background: var(--thac-primary); border-color: var(--thac-primary); color: #fff; }
+.thac .list-group-item .fas { width: 18px; }
+.thac pre { font-size: 11.5px; }
+
+/* ---------- footer ---------- */
+.thac .thac-footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--thac-border);
+    font-size: 11.5px; color: var(--thac-muted);
+}
+.thac .thac-footer a:not(.btn) { color: var(--thac-muted); text-decoration: underline; }
+
+@media (max-width: 767px) {
+    .thac .thac-brand img { height: 30px !important; }
+    .thac .thac-brand-text { display: none; }
+    .thac .thac-header .thac-links a { padding: 5px 8px; }
+}
+
+/* ---------- abandoned cart extras ---------- */
+.thac .thac-period { margin-bottom: 14px; }
+.thac .thac-tile em { display: block; font-style: normal; font-size: 11px; color: var(--thac-muted); margin-top: 3px; }
+.thac .thac-tile strong { white-space: normal; font-size: 16px; line-height: 1.35; }
+.thac .thac-num { max-width: 110px; }
+.thac .thac-flow td { vertical-align: middle !important; }
+.thac .thac-flow select { min-width: 150px; }
+.thac .thac-restore code { word-break: break-all; white-space: normal; }
+.thac .thac-inline { display: inline-block; margin: 0 4px 8px 0; }
